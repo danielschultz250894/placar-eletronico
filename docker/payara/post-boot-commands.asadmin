@@ -1,0 +1,7 @@
+# Criação do pool e recurso JDBC para Postgres (em linha única)
+create-jdbc-connection-pool --restype javax.sql.DataSource --datasourceclassname org.postgresql.ds.PGSimpleDataSource --property User=${ENV=DB_USER}:Password=${ENV=DB_PASSWORD}:DatabaseName=${ENV=DB_NAME}:ServerName=${ENV=DB_HOST}:PortNumber=${ENV=DB_PORT} placarPool
+create-jdbc-resource --connectionpoolid placarPool jdbc/placarDS
+set resources.jdbc-connection-pool.placarPool.validate-atmost-once-period-in-seconds=30
+set resources.jdbc-connection-pool.placarPool.connection-validation-method=auto-commit
+
+

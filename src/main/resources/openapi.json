@@ -1,0 +1,169 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "Placar Eletrônico API",
+    "version": "1.0.0"
+  },
+  "servers": [
+    { "url": "/placar/api" }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "AuthRequest": {
+        "type": "object",
+        "required": ["username", "password"],
+        "properties": {
+          "username": {"type": "string"},
+          "password": {"type": "string"}
+        }
+      },
+      "TimeRequest": {
+        "type": "object",
+        "required": ["nome"],
+        "properties": {
+          "nome": {"type": "string"},
+          "logo": {"type": "string"}
+        }
+      },
+      "IniciarRequest": {
+        "type": "object",
+        "required": ["timeDaCasaId", "timeVisitanteId"],
+        "properties": {
+          "timeDaCasaId": {"type": "integer", "format": "int64"},
+          "timeVisitanteId": {"type": "integer", "format": "int64"}
+        }
+      },
+      "PontuarRequest": {
+        "type": "object",
+        "required": ["lado"],
+        "properties": {
+          "lado": {"type": "string", "enum": ["CASA", "VISITANTE"]},
+          "pontos": {"type": "integer", "default": 1}
+        }
+      }
+    }
+  },
+  "paths": {
+    "/auth/register": {
+      "post": {
+        "summary": "Registrar usuário",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {"schema": {"$ref": "#/components/schemas/AuthRequest"}}
+          }
+        },
+        "responses": {"201": {"description": "Criado"}}
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "summary": "Login",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {"schema": {"$ref": "#/components/schemas/AuthRequest"}}
+          }
+        },
+        "responses": {"200": {"description": "OK"}}
+      }
+    },
+    "/time": {
+      "get": {
+        "summary": "Listar times",
+        "security": [{"bearerAuth": []}],
+        "responses": {"200": {"description": "OK"}}
+      },
+      "post": {
+        "summary": "Criar time",
+        "security": [{"bearerAuth": []}],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {"schema": {"$ref": "#/components/schemas/TimeRequest"}}
+          }
+        },
+        "responses": {"201": {"description": "Criado"}}
+      }
+    },
+    "/time/{id}": {
+      "parameters": [
+        {"name": "id", "in": "path", "required": true, "schema": {"type": "integer", "format": "int64"}}
+      ],
+      "get": {
+        "summary": "Buscar time",
+        "security": [{"bearerAuth": []}],
+        "responses": {"200": {"description": "OK"}, "404": {"description": "Não encontrado"}}
+      },
+      "put": {
+        "summary": "Atualizar time",
+        "security": [{"bearerAuth": []}],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {"schema": {"$ref": "#/components/schemas/TimeRequest"}}
+          }
+        },
+        "responses": {"200": {"description": "OK"}}
+      },
+      "delete": {
+        "summary": "Remover time",
+        "security": [{"bearerAuth": []}],
+        "responses": {"204": {"description": "Sem conteúdo"}}
+      }
+    },
+    "/placar/iniciar": {
+      "post": {
+        "summary": "Iniciar placar",
+        "security": [{"bearerAuth": []}],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {"schema": {"$ref": "#/components/schemas/IniciarRequest"}}
+          }
+        },
+        "responses": {"200": {"description": "OK"}}
+      }
+    },
+    "/placar/pontuar/{hash_id}": {
+      "parameters": [
+        {"name": "hash_id", "in": "path", "required": true, "schema": {"type": "string"}}
+      ],
+      "post": {
+        "summary": "Pontuar",
+        "security": [{"bearerAuth": []}],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {"schema": {"$ref": "#/components/schemas/PontuarRequest"}}
+          }
+        },
+        "responses": {"202": {"description": "Aceito"}}
+      }
+    },
+    "/placar/{hash_id}": {
+      "parameters": [
+        {"name": "hash_id", "in": "path", "required": true, "schema": {"type": "string"}}
+      ],
+      "get": {
+        "summary": "Obter placar",
+        "security": [{"bearerAuth": []}],
+        "responses": {"200": {"description": "OK"}, "404": {"description": "Não encontrado"}}
+      },
+      "delete": {
+        "summary": "Finalizar",
+        "security": [{"bearerAuth": []}],
+        "responses": {"204": {"description": "Sem conteúdo"}}
+      }
+    }
+  }
+}
+
+

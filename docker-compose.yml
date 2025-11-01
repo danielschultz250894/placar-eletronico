@@ -1,0 +1,58 @@
+services:
+  db:
+    image: postgres:16
+    container_name: placar_db
+    environment:
+      POSTGRES_DB: placar
+      POSTGRES_USER: placar
+      POSTGRES_PASSWORD: placar
+    ports:
+      - "5434:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U placar -d placar"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: placar_rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+
+  redis:
+    image: redis:7
+    container_name: placar_redis
+    ports:
+      - "6379:6379"
+
+  app:
+    build: .
+    container_name: placar_app
+    ports:
+      - "8080:8080"
+      - "4848:4848"
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: placar
+      DB_USER: placar
+      DB_PASSWORD: placar
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USER: guest
+      RABBITMQ_PASSWORD: guest
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      # HS256 exige chave >= 256 bits (>= 32 bytes)
+      JWT_SECRET: dev-secret-please-change-32chars-minimum-2025
+    depends_on:
+      db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_started
+      redis:
+        condition: service_started
+
+
